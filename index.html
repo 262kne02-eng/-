@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>생각 저울</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f4f6fb;
+      text-align: center;
+      padding: 30px;
+    }
+
+    h1 {
+      color: #334155;
+    }
+
+    .scale {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 700px;
+      margin: 30px auto;
+      gap: 10px;
+    }
+
+    .zone {
+      min-height: 180px;
+      padding: 15px;
+      border-radius: 16px;
+      border: 2px dashed #94a3b8;
+    }
+
+    .top-left {
+      background: #fee2e2;
+    }
+
+    .top-right {
+      background: #dcfce7;
+    }
+
+    .bottom-left {
+      background: #fef3c7;
+    }
+
+    .bottom-right {
+      background: #dbeafe;
+    }
+  </style>
+</head>
+<body>
+  <h1>⚖️ 생각 저울</h1>
+  <p>보고서에 쓸 정보를 판단하고 배치해 보세요.</p>
+
+  <div class="scale">
+    <div class="zone top-left">
+      <h3>관련성 낮음 · 신뢰성 낮음</h3>
+    </div>
+
+    <div class="zone top-right">
+      <h3>관련성 높음 · 신뢰성 높음</h3>
+    </div>
+
+    <div class="zone bottom-left">
+      <h3>관련성 낮음 · 신뢰성 높음</h3>
+    </div>
+
+    <div class="zone bottom-right">
+      <h3>관련성 높음 · 신뢰성 낮음</h3>
+    </div>
+  </div>
+</body>
+</html>
