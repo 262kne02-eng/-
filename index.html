@@ -354,6 +354,9 @@ button:hover {
 
     <button id="downloadResult" type="button">
       결과 파일 다운로드
+      <button id="submitToSheet" type="button">
+  선생님께 바로 제출하기
+</button>
     </button>
   </section>
 
@@ -728,6 +731,51 @@ document.getElementById("downloadResult").addEventListener(
     link.click();
 
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+);
+
+const SCRIPT_URL =
+  "https://script.google.com/macros/s/AKfycbwkNZ5u3KsutrHkvChtDCbOZdNN_zuPCL7zZIMpIc4e9GYFb4Pige3mxOQvzM9QBe8i/exec";
+
+document.getElementById("submitToSheet").addEventListener(
+  "click",
+  async () => {
+    if (!student) {
+      alert("먼저 학생 정보를 입력해 주세요.");
+      return;
+    }
+
+    const result = createResult();
+
+    const resultLink =
+      location.href.split("#")[0] +
+      "#result=" +
+      encodeURIComponent(JSON.stringify(result));
+
+    const submitData = {
+      className: student.className,
+      studentNumber: student.number,
+      studentName: student.name,
+      resultLink: resultLink
+    };
+
+    try {
+      await fetch(SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(submitData)
+      });
+
+      alert(
+        "제출 요청을 보냈어요!\n" +
+        "선생님께 제출이 잘 되었는지 확인해 주세요."
+      );
+    } catch (error) {
+      alert("제출 중 문제가 생겼어요. 인터넷 연결을 확인해 주세요.");
+    }
   }
 );
 
