@@ -7,23 +7,40 @@
 <title>생각 저울</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
   padding: 20px;
-  font-family: Arial, sans-serif;
-  background: #f4f6fb;
+  font-family: "Noto Sans KR", Arial, sans-serif;
+  background: #f3f5fa;
   color: #334155;
 }
 
-h1, .intro { text-align: center; }
+h1 {
+  text-align: center;
+  margin: 10px 0;
+}
 
-h1 { margin-bottom: 8px; }
-
-.intro {
+.subtitle {
+  text-align: center;
   color: #64748b;
   margin-bottom: 24px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.panel {
+  max-width: 900px;
+  margin: 18px auto;
+  padding: 20px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px #00000010;
 }
 
 input, textarea, button {
@@ -36,7 +53,7 @@ input, textarea, button {
 }
 
 textarea {
-  min-height: 80px;
+  min-height: 90px;
   resize: vertical;
 }
 
@@ -47,23 +64,8 @@ button {
   cursor: pointer;
 }
 
-button:hover { background: #334155; }
-
-.panel {
-  max-width: 900px;
-  margin: 20px auto;
-  background: white;
-  padding: 18px;
-  border-radius: 16px;
-}
-
-#studentScreen {
-  max-width: 480px;
-  margin: 60px auto;
-}
-
-#studentScreen h1 {
-  margin-bottom: 10px;
+button:hover {
+  background: #334155;
 }
 
 .student-fields {
@@ -76,15 +78,13 @@ button:hover { background: #334155; }
   grid-column: 1 / -1;
 }
 
-#app { display: none; }
-
 .student-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
   max-width: 900px;
   margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
   background: white;
   padding: 12px 16px;
   border-radius: 12px;
@@ -93,19 +93,18 @@ button:hover { background: #334155; }
 .student-bar button {
   width: auto;
   margin: 0;
-  padding: 8px 12px;
 }
 
 .tray {
-  background: #e2e8f0;
+  min-height: 150px;
+  padding: 14px;
   border: 2px dashed #94a3b8;
   border-radius: 14px;
-  padding: 14px;
-  min-height: 150px;
+  background: #e2e8f0;
 }
 
 .tray h2 {
-  margin: 0 0 8px;
+  margin: 0 0 6px;
   font-size: 18px;
 }
 
@@ -116,101 +115,153 @@ button:hover { background: #334155; }
 }
 
 .scale {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
   max-width: 900px;
   margin: 18px auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
 
 .zone {
-  min-height: 230px;
+  min-height: 240px;
   padding: 12px;
   border: 2px dashed #94a3b8;
   border-radius: 14px;
+  transition: outline 0.1s;
 }
 
 .zone h3 {
-  font-size: 14px;
   margin: 4px 0 12px;
   text-align: center;
+  font-size: 14px;
 }
 
-.top-left { background: #fef3c7; }
-.top-right { background: #dcfce7; }
-.bottom-left { background: #fee2e2; }
-.bottom-right { background: #dbeafe; }
+.top-left {
+  background: #fef3c7;
+}
+
+.top-right {
+  background: #dcfce7;
+}
+
+.bottom-left {
+  background: #fee2e2;
+}
+
+.bottom-right {
+  background: #dbeafe;
+}
 
 .card {
+  position: relative;
   background: white;
   border: 1px solid #cbd5e1;
   border-radius: 10px;
   padding: 12px;
   margin: 8px 0;
   box-shadow: 0 2px 5px #00000012;
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
   overflow-wrap: anywhere;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
 }
-
-.card:active { cursor: grabbing; }
 
 .card strong {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
+}
+
+.card .content {
+  white-space: pre-wrap;
 }
 
 .card small {
   display: block;
-  color: #64748b;
   margin-top: 8px;
+  color: #64748b;
 }
 
-.delete {
-  margin-top: 8px;
-  padding: 6px;
+.delete-button {
+  margin-top: 10px;
+  padding: 7px;
   background: #e2e8f0;
   color: #334155;
   font-size: 13px;
 }
 
-.dragging {
-  position: fixed !important;
-  z-index: 1000;
-  width: 240px;
+.drag-ghost {
+  position: fixed;
+  z-index: 99999;
   pointer-events: none;
-  opacity: 0.92;
+  margin: 0;
+  opacity: 0.9;
+  box-shadow: 0 8px 24px #00000030;
   transform: rotate(2deg);
 }
 
-.submit-panel {
+.dragging-original {
+  opacity: 0.25;
+}
+
+.drop-highlight {
+  outline: 4px solid #64748b;
+  outline-offset: -4px;
+}
+
+.submit-area {
   max-width: 900px;
-  margin: 20px auto;
+  margin: 24px auto;
   text-align: center;
 }
 
-.submit-panel button {
-  max-width: 360px;
+.submit-area button {
+  max-width: 400px;
   background: #2563eb;
 }
 
+#resultLink {
+  min-height: 80px;
+  word-break: break-all;
+}
+
+.result-note {
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
 @media (max-width: 600px) {
-  body { padding: 10px; }
-  .zone { min-height: 190px; padding: 8px; }
-  .zone h3 { font-size: 12px; }
-  .card { padding: 8px; font-size: 14px; }
-  .student-bar { font-size: 14px; }
+  body {
+    padding: 10px;
+  }
+
+  .zone {
+    min-height: 200px;
+    padding: 8px;
+  }
+
+  .zone h3 {
+    font-size: 12px;
+  }
+
+  .card {
+    padding: 8px;
+    font-size: 14px;
+  }
+
+  .student-bar {
+    font-size: 14px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<!-- 학생 정보 입력 화면 -->
+<!-- 학생 정보 입력 -->
 <section id="studentScreen" class="panel">
   <h1>⚖️ 생각 저울</h1>
-  <p class="intro">활동을 시작하기 전에 학생 정보를 입력하세요.</p>
+  <p class="subtitle">학생 정보를 입력하고 활동을 시작하세요.</p>
 
   <form id="studentForm">
     <div class="student-fields">
@@ -220,12 +271,13 @@ button:hover { background: #334155; }
       <input id="studentNumber" type="number" min="1"
         placeholder="번호" required>
     </div>
+
     <button type="submit">생각 저울 시작하기</button>
   </form>
 </section>
 
-<!-- 생각 저울 활동 화면 -->
-<main id="app">
+<!-- 학생 활동 화면 -->
+<main id="app" class="hidden">
 
   <div class="student-bar">
     <span id="studentInfo"></span>
@@ -233,8 +285,8 @@ button:hover { background: #334155; }
   </div>
 
   <h1>⚖️ 생각 저울</h1>
-  <p class="intro">
-    자료를 만들고, 보관함에서 꺼내 알맞은 곳에 배치해 보세요.
+  <p class="subtitle">
+    자료를 만들고 보관함에서 꺼내 알맞은 곳에 배치해 보세요.
   </p>
 
   <!-- 자료 카드 만들기 -->
@@ -247,13 +299,14 @@ button:hover { background: #334155; }
         placeholder="수집한 정보의 내용" required></textarea>
       <input id="cardSource"
         placeholder="자료 출처 (사이트, 기관, 책 등)">
+
       <button type="submit">＋ 자료 카드 만들기</button>
     </form>
   </section>
 
   <!-- 자료 보관함 -->
   <section class="panel">
-    <div class="tray" data-zone="tray">
+    <div class="tray drop-zone" data-zone="tray">
       <h2>📦 자료 보관함</h2>
       <p>아직 저울에 배치하지 않은 자료 카드</p>
     </div>
@@ -262,71 +315,146 @@ button:hover { background: #334155; }
   <!-- 생각 저울 -->
   <div class="scale">
 
-    <section class="zone top-left" data-zone="top-left">
+    <section class="zone drop-zone top-left" data-zone="top-left">
       <h3>관련성 낮음 · 신뢰성 높음</h3>
     </section>
 
-    <section class="zone top-right" data-zone="top-right">
+    <section class="zone drop-zone top-right" data-zone="top-right">
       <h3>관련성 높음 · 신뢰성 높음</h3>
     </section>
 
-    <section class="zone bottom-left" data-zone="bottom-left">
+    <section class="zone drop-zone bottom-left" data-zone="bottom-left">
       <h3>관련성 낮음 · 신뢰성 낮음</h3>
     </section>
 
-    <section class="zone bottom-right" data-zone="bottom-right">
+    <section class="zone drop-zone bottom-right" data-zone="bottom-right">
       <h3>관련성 높음 · 신뢰성 낮음</h3>
     </section>
 
   </div>
 
   <!-- 결과 제출 -->
-  <section class="submit-panel">
-    <h2>생각 저울 활동 마무리</h2>
-    <p>배치한 자료와 학생 정보가 결과 파일에 포함됩니다.</p>
-    <button id="submitResult" type="button">
+  <section class="submit-area">
+    <h2>활동 결과 제출</h2>
+    <p class="result-note">
+      결과 링크를 만들어 선생님에게 제출하세요.
+    </p>
+
+    <button id="makeLink" type="button">
+      결과 링크 만들기
+    </button>
+
+    <textarea id="resultLink"
+      class="hidden"
+      readonly
+      placeholder="생성된 결과 링크"></textarea>
+
+    <button id="copyLink" class="hidden" type="button">
+      결과 링크 복사하기
+    </button>
+
+    <button id="downloadResult" type="button">
       결과 파일 다운로드
     </button>
   </section>
 
 </main>
 
+<!-- 링크로 접속한 결과 화면 -->
+<section id="resultScreen" class="hidden">
+  <h1>⚖️ 생각 저울 결과</h1>
+  <p id="resultStudent" class="subtitle"></p>
+
+  <section class="panel">
+    <div class="tray">
+      <h2>📦 자료 보관함</h2>
+      <div id="result-tray"></div>
+    </div>
+  </section>
+
+  <div class="scale">
+    <section class="zone top-left">
+      <h3>관련성 낮음 · 신뢰성 높음</h3>
+      <div id="result-top-left"></div>
+    </section>
+
+    <section class="zone top-right">
+      <h3>관련성 높음 · 신뢰성 높음</h3>
+      <div id="result-top-right"></div>
+    </section>
+
+    <section class="zone bottom-left">
+      <h3>관련성 낮음 · 신뢰성 낮음</h3>
+      <div id="result-bottom-left"></div>
+    </section>
+
+    <section class="zone bottom-right">
+      <h3>관련성 높음 · 신뢰성 낮음</h3>
+      <div id="result-bottom-right"></div>
+    </section>
+  </div>
+
+  <p class="result-note">
+    제출된 결과를 확인하는 화면입니다.
+  </p>
+</section>
+
 <script>
 const studentScreen = document.getElementById("studentScreen");
 const app = document.getElementById("app");
+const resultScreen = document.getElementById("resultScreen");
+
 const studentForm = document.getElementById("studentForm");
 const cardForm = document.getElementById("cardForm");
-const zones = document.querySelectorAll("[data-zone]");
 
-let student = JSON.parse(
-  localStorage.getItem("thinkingStudent") || "null"
-);
+let student = null;
+let cards = [];
 
-let cards = JSON.parse(
-  localStorage.getItem("thinkingCards") || "[]"
-);
+let movingCard = null;
+let dragGhost = null;
+let dragStartX = 0;
+let dragStartY = 0;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+let dragMoved = false;
 
+const STORAGE_KEY = "thinkingScaleDataV2";
+
+// 저장
 function saveData() {
-  localStorage.setItem(
-    "thinkingStudent",
-    JSON.stringify(student)
-  );
+  if (!student) return;
 
   localStorage.setItem(
-    "thinkingCards",
-    JSON.stringify(cards)
+    STORAGE_KEY,
+    JSON.stringify({
+      student: student,
+      cards: cards
+    })
   );
 }
 
-function showApp() {
-  if (!student) {
-    studentScreen.style.display = "block";
-    app.style.display = "none";
-    return;
-  }
+// 저장 자료 불러오기
+function loadData() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "null"
+    );
 
-  studentScreen.style.display = "none";
-  app.style.display = "block";
+    if (saved) {
+      student = saved.student;
+      cards = Array.isArray(saved.cards) ? saved.cards : [];
+    }
+  } catch (error) {
+    student = null;
+    cards = [];
+  }
+}
+
+// 학생 화면 표시
+function showApp() {
+  studentScreen.classList.add("hidden");
+  resultScreen.classList.add("hidden");
+  app.classList.remove("hidden");
 
   document.getElementById("studentInfo").textContent =
     student.className + "반 " +
@@ -336,8 +464,9 @@ function showApp() {
   renderCards();
 }
 
-studentForm.addEventListener("submit", e => {
-  e.preventDefault();
+// 학생 정보 입력
+studentForm.addEventListener("submit", event => {
+  event.preventDefault();
 
   student = {
     name: document.getElementById("studentName").value.trim(),
@@ -349,10 +478,11 @@ studentForm.addEventListener("submit", e => {
   showApp();
 });
 
+// 학생 정보 변경
 document.getElementById("changeStudent").addEventListener(
   "click", () => {
-    studentScreen.style.display = "block";
-    app.style.display = "none";
+    studentScreen.classList.remove("hidden");
+    app.classList.add("hidden");
 
     document.getElementById("studentName").value = student.name;
     document.getElementById("studentClass").value = student.className;
@@ -360,159 +490,37 @@ document.getElementById("changeStudent").addEventListener(
   }
 );
 
-function renderCards() {
-  // 화면에 남아 있는 모든 카드를 먼저 제거
-  document.querySelectorAll(".card").forEach(card => card.remove());
+// 카드 생성
+cardForm.addEventListener("submit", event => {
+  event.preventDefault();
 
-  cards.forEach(data => {
-    const zone = document.querySelector(
-      '[data-zone="' + data.zone + '"]'
-    );
+  const newCard = {
+    id: Date.now().toString() +
+      Math.random().toString(36).slice(2),
 
-    if (!zone) return;
-
-    // 아래에 있는 기존 카드 생성 코드는 그대로 유지
-  
-  zones.forEach(zone => {
-    zone.querySelectorAll(".card").forEach(card => card.remove());
-  });
-
-  cards.forEach(data => {
-    const zone = document.querySelector(
-      '[data-zone="' + data.zone + '"]'
-    );
-
-    if (!zone) return;
-
-    const card = document.createElement("div");
-    card.className = "card";
-    card.dataset.id = data.id;
-
-    const title = document.createElement("strong");
-    title.textContent = data.title;
-
-    const content = document.createElement("div");
-    content.textContent = data.content;
-
-    const source = document.createElement("small");
-    source.textContent = data.source
-      ? "출처: " + data.source
-      : "출처 미입력";
-
-    const del = document.createElement("button");
-    del.className = "delete";
-    del.textContent = "카드 삭제";
-
-    del.addEventListener("pointerdown", e => {
-      e.stopPropagation();
-    });
-
-    del.addEventListener("click", () => {
-      cards = cards.filter(item => item.id !== data.id);
-      saveData();
-      renderCards();
-    });
-
-    card.append(title, content, source, del);
-    zone.appendChild(card);
-  });
-}
-
-cardForm.addEventListener("submit", e => {
-  e.preventDefault();
-
-  cards.push({
-    id: Date.now().toString() + Math.random().toString(16).slice(2),
     title: document.getElementById("cardTitle").value.trim(),
     content: document.getElementById("cardContent").value.trim(),
     source: document.getElementById("cardSource").value.trim(),
     zone: "tray"
-  });
+  };
+
+  cards.push(newCard);
 
   cardForm.reset();
   saveData();
   renderCards();
 });
 
-// 카드 끌어놓기
-let movingCard = null;
-let offsetX = 0;
-let offsetY = 0;
-
-document.addEventListener("pointerdown", e => {
-  const card = e.target.closest(".card");
-  if (!card || e.target.closest(".delete")) return;
-
-  movingCard = card;
-
-  const rect = card.getBoundingClientRect();
-  offsetX = e.clientX - rect.left;
-  offsetY = e.clientY - rect.top;
-
-  card.classList.add("dragging");
-  card.style.left = rect.left + "px";
-  card.style.top = rect.top + "px";
-  card.style.width = rect.width + "px";
-
-  document.body.appendChild(card);
-  card.setPointerCapture(e.pointerId);
-});
-
-document.addEventListener("pointermove", e => {
-  if (!movingCard) return;
-
-  movingCard.style.left = (e.clientX - offsetX) + "px";
-  movingCard.style.top = (e.clientY - offsetY) + "px";
-});
-
-document.addEventListener("pointerup", e => {
-  if (!movingCard) return;
-
-  // 카드 자체가 드롭 위치를 가리지 않도록 잠시 숨김
-  movingCard.style.visibility = "hidden";
-
-  const target = document.elementFromPoint(e.clientX, e.clientY);
-  const zone = target && target.closest("[data-zone]");
-
-  movingCard.style.visibility = "visible";
-
-  if (zone) {
-    const item = cards.find(
-      card => card.id === movingCard.dataset.id
-    );
-
-    if (item) item.zone = zone.dataset.zone;
-  }
-
-  movingCard.classList.remove("dragging");
-  movingCard.style.left = "";
-  movingCard.style.top = "";
-  movingCard.style.width = "";
-  movingCard.style.visibility = "";
-
-  movingCard = null;
-
-  saveData();
-  renderCards();
-  function renderCards() {
-  // 1. 화면 어디에 있든 기존 카드 전부 제거
-  document.querySelectorAll(".card").forEach(card => {
+// 카드 화면 그리기
+function renderCards() {
+  // 카드가 어디에 있든 전부 제거하고 다시 그림
+  document.querySelectorAll("#app .card").forEach(card => {
     card.remove();
   });
 
-  // 2. 같은 ID의 카드가 데이터에 중복되어 있으면 하나만 유지
-  const uniqueCards = new Map();
-
-  cards.forEach(card => {
-    uniqueCards.set(card.id, card);
-  });
-
-  cards = Array.from(uniqueCards.values());
-
-  // 3. 저장된 위치에 카드 다시 그리기
   cards.forEach(data => {
     const zone = document.querySelector(
-      '[data-zone="' + data.zone + '"]'
+      '#app [data-zone="' + data.zone + '"]'
     );
 
     if (!zone) return;
@@ -525,6 +533,7 @@ document.addEventListener("pointerup", e => {
     title.textContent = data.title;
 
     const content = document.createElement("div");
+    content.className = "content";
     content.textContent = data.content;
 
     const source = document.createElement("small");
@@ -532,41 +541,183 @@ document.addEventListener("pointerup", e => {
       ? "출처: " + data.source
       : "출처 미입력";
 
-    const del = document.createElement("button");
-    del.className = "delete";
-    del.textContent = "카드 삭제";
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "카드 삭제";
 
-    del.addEventListener("pointerdown", e => {
-      e.stopPropagation();
+    deleteButton.addEventListener("pointerdown", event => {
+      event.stopPropagation();
     });
 
-    del.addEventListener("click", () => {
+    deleteButton.addEventListener("click", () => {
       cards = cards.filter(item => item.id !== data.id);
       saveData();
       renderCards();
     });
 
-    card.append(title, content, source, del);
+    card.append(title, content, source, deleteButton);
     zone.appendChild(card);
   });
 }
+
+// 카드 끌기 시작
+document.addEventListener("pointerdown", event => {
+  const card = event.target.closest("#app .card");
+
+  if (!card || event.target.closest(".delete-button")) return;
+
+  movingCard = card;
+  dragMoved = false;
+
+  const rect = card.getBoundingClientRect();
+
+  dragStartX = event.clientX;
+  dragStartY = event.clientY;
+
+  dragOffsetX = event.clientX - rect.left;
+  dragOffsetY = event.clientY - rect.top;
+
+  // 원래 카드는 그대로 두고 복제본만 이동
+  dragGhost = card.cloneNode(true);
+  dragGhost.classList.add("drag-ghost");
+
+  dragGhost.style.width = rect.width + "px";
+  dragGhost.style.left = rect.left + "px";
+  dragGhost.style.top = rect.top + "px";
+
+  // 복제본에서는 삭제 버튼 제거
+  const ghostDelete = dragGhost.querySelector(".delete-button");
+  if (ghostDelete) ghostDelete.remove();
+
+  document.body.appendChild(dragGhost);
+  card.classList.add("dragging-original");
 });
 
-// 결과 파일 다운로드
-document.getElementById("submitResult").addEventListener(
-  "click", () => {
-    const result = {
-      student: student,
-      submittedAt: new Date().toISOString(),
-      cards: cards
-    };
+// 카드 이동
+document.addEventListener("pointermove", event => {
+  if (!movingCard || !dragGhost) return;
 
-    const file = new Blob(
+  const distance = Math.hypot(
+    event.clientX - dragStartX,
+    event.clientY - dragStartY
+  );
+
+  if (distance > 5) {
+    dragMoved = true;
+  }
+
+  dragGhost.style.left =
+    (event.clientX - dragOffsetX) + "px";
+
+  dragGhost.style.top =
+    (event.clientY - dragOffsetY) + "px";
+});
+
+// 카드 이동 종료
+function finishDrag(event) {
+  if (!movingCard) return;
+
+  const originalCard = movingCard;
+
+  let targetZone = null;
+
+  if (dragMoved) {
+    // 복제본은 pointer-events:none이라 아래 영역을 찾을 수 있음
+    const target = document.elementFromPoint(
+      event.clientX,
+      event.clientY
+    );
+
+    targetZone = target && target.closest(
+      "#app .drop-zone"
+    );
+  }
+
+  if (targetZone) {
+    const item = cards.find(
+      card => card.id === originalCard.dataset.id
+    );
+
+    if (item) {
+      item.zone = targetZone.dataset.zone;
+    }
+  }
+
+  // 임시 복제본만 제거
+  if (dragGhost) {
+    dragGhost.remove();
+  }
+
+  originalCard.classList.remove("dragging-original");
+
+  movingCard = null;
+  dragGhost = null;
+
+  saveData();
+  renderCards();
+}
+
+document.addEventListener("pointerup", finishDrag);
+document.addEventListener("pointercancel", finishDrag);
+
+// 결과 데이터 만들기
+function createResult() {
+  return {
+    student: student,
+    cards: cards,
+    submittedAt: new Date().toISOString()
+  };
+}
+
+// 결과 링크 만들기
+document.getElementById("makeLink").addEventListener(
+  "click", () => {
+    const result = createResult();
+
+    const encoded = encodeURIComponent(
+      JSON.stringify(result)
+    );
+
+    const link =
+      location.href.split("#")[0] +
+      "#result=" + encoded;
+
+    const linkBox = document.getElementById("resultLink");
+    const copyButton = document.getElementById("copyLink");
+
+    linkBox.value = link;
+    linkBox.classList.remove("hidden");
+    copyButton.classList.remove("hidden");
+  }
+);
+
+// 링크 복사
+document.getElementById("copyLink").addEventListener(
+  "click", async () => {
+    const link = document.getElementById("resultLink").value;
+
+    try {
+      await navigator.clipboard.writeText(link);
+      alert("결과 링크를 복사했어요!");
+    } catch (error) {
+      document.getElementById("resultLink").select();
+      document.execCommand("copy");
+      alert("결과 링크를 복사했어요!");
+    }
+  }
+);
+
+// 결과 파일 다운로드
+document.getElementById("downloadResult").addEventListener(
+  "click", () => {
+    const result = createResult();
+
+    const blob = new Blob(
       [JSON.stringify(result, null, 2)],
       { type: "application/json" }
     );
 
-    const url = URL.createObjectURL(file);
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
     link.href = url;
@@ -576,11 +727,90 @@ document.getElementById("submitResult").addEventListener(
       student.name + "_생각저울.json";
 
     link.click();
-    URL.revokeObjectURL(url);
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 );
 
-showApp();
+// 제출 링크 열기
+function showSubmittedResult(result) {
+  app.classList.add("hidden");
+  studentScreen.classList.add("hidden");
+  resultScreen.classList.remove("hidden");
+
+  const s = result.student || {};
+
+  document.getElementById("resultStudent").textContent =
+    (s.className || "") + "반 " +
+    (s.number || "") + "번 " +
+    (s.name || "") + " 학생의 생각 저울";
+
+  const zones = [
+    "tray",
+    "top-left",
+    "top-right",
+    "bottom-left",
+    "bottom-right"
+  ];
+
+  zones.forEach(zone => {
+    const container = document.getElementById("result-" + zone);
+    if (container) container.innerHTML = "";
+  });
+
+  (result.cards || []).forEach(data => {
+    const container = document.getElementById(
+      "result-" + data.zone
+    );
+
+    if (!container) return;
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("strong");
+    title.textContent = data.title;
+
+    const content = document.createElement("div");
+    content.className = "content";
+    content.textContent = data.content;
+
+    const source = document.createElement("small");
+    source.textContent = data.source
+      ? "출처: " + data.source
+      : "출처 미입력";
+
+    card.append(title, content, source);
+    container.appendChild(card);
+  });
+}
+
+// 처음 접속할 때 결과 링크인지 확인
+function start() {
+  const hash = location.hash;
+
+  if (hash.startsWith("#result=")) {
+    try {
+      const encoded = hash.slice("#result=".length);
+      const result = JSON.parse(decodeURIComponent(encoded));
+
+      showSubmittedResult(result);
+      return;
+    } catch (error) {
+      alert("결과 링크가 올바르지 않거나 손상되었어요.");
+    }
+  }
+
+  loadData();
+
+  if (student) {
+    showApp();
+  } else {
+    studentScreen.classList.remove("hidden");
+  }
+}
+
+start();
 </script>
 
 </body>
