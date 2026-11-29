@@ -11,7 +11,7 @@
 
 body {
   margin: 0;
-  padding: 24px;
+  padding: 20px;
   font-family: Arial, sans-serif;
   background: #f4f6fb;
   color: #334155;
@@ -24,15 +24,6 @@ h1 { margin-bottom: 8px; }
 .intro {
   color: #64748b;
   margin-bottom: 24px;
-}
-
-form {
-  max-width: 700px;
-  margin: 0 auto 24px;
-  background: white;
-  padding: 20px;
-  border-radius: 16px;
-  box-shadow: 0 2px 8px #00000010;
 }
 
 input, textarea, button {
@@ -58,16 +49,82 @@ button {
 
 button:hover { background: #334155; }
 
+.panel {
+  max-width: 900px;
+  margin: 20px auto;
+  background: white;
+  padding: 18px;
+  border-radius: 16px;
+}
+
+#studentScreen {
+  max-width: 480px;
+  margin: 60px auto;
+}
+
+#studentScreen h1 {
+  margin-bottom: 10px;
+}
+
+.student-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.student-fields input:first-child {
+  grid-column: 1 / -1;
+}
+
+#app { display: none; }
+
+.student-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  max-width: 900px;
+  margin: 0 auto;
+  background: white;
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+
+.student-bar button {
+  width: auto;
+  margin: 0;
+  padding: 8px 12px;
+}
+
+.tray {
+  background: #e2e8f0;
+  border: 2px dashed #94a3b8;
+  border-radius: 14px;
+  padding: 14px;
+  min-height: 150px;
+}
+
+.tray h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.tray p {
+  margin: 0 0 10px;
+  color: #64748b;
+  font-size: 14px;
+}
+
 .scale {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   max-width: 900px;
-  margin: auto;
+  margin: 18px auto;
 }
 
 .zone {
-  min-height: 240px;
+  min-height: 230px;
   padding: 12px;
   border: 2px dashed #94a3b8;
   border-radius: 14px;
@@ -79,9 +136,9 @@ button:hover { background: #334155; }
   text-align: center;
 }
 
-.top-left { background: #fee2e2; }
+.top-left { background: #fef3c7; }
 .top-right { background: #dcfce7; }
-.bottom-left { background: #fef3c7; }
+.bottom-left { background: #fee2e2; }
 .bottom-right { background: #dbeafe; }
 
 .card {
@@ -123,62 +180,185 @@ button:hover { background: #334155; }
   z-index: 1000;
   width: 240px;
   pointer-events: none;
-  opacity: 0.9;
+  opacity: 0.92;
   transform: rotate(2deg);
 }
 
+.submit-panel {
+  max-width: 900px;
+  margin: 20px auto;
+  text-align: center;
+}
+
+.submit-panel button {
+  max-width: 360px;
+  background: #2563eb;
+}
+
 @media (max-width: 600px) {
-  body { padding: 12px; }
-  .zone { min-height: 200px; padding: 8px; }
+  body { padding: 10px; }
+  .zone { min-height: 190px; padding: 8px; }
   .zone h3 { font-size: 12px; }
   .card { padding: 8px; font-size: 14px; }
+  .student-bar { font-size: 14px; }
 }
 </style>
 </head>
 
 <body>
-<h1>⚖️ 생각 저울</h1>
-<p class="intro">수집한 정보를 판단하고 알맞은 곳에 배치해 보세요.</p>
 
-<form id="cardForm">
-  <h2>자료 카드 만들기</h2>
-  <input id="title" placeholder="자료 제목" required>
-  <textarea id="content" placeholder="수집한 정보의 내용" required></textarea>
-  <input id="source" placeholder="자료 출처 (사이트, 기관, 책 등)">
-  <button type="submit">＋ 자료 카드 추가</button>
-</form>
+<!-- 학생 정보 입력 화면 -->
+<section id="studentScreen" class="panel">
+  <h1>⚖️ 생각 저울</h1>
+  <p class="intro">활동을 시작하기 전에 학생 정보를 입력하세요.</p>
 
-<div class="scale">
-  <section class="zone top-left" data-zone="top-left">
-    <h3>관련성 낮음 · 신뢰성 높음</h3>
+  <form id="studentForm">
+    <div class="student-fields">
+      <input id="studentName" placeholder="이름" required>
+      <input id="studentClass" type="number" min="1"
+        placeholder="반" required>
+      <input id="studentNumber" type="number" min="1"
+        placeholder="번호" required>
+    </div>
+    <button type="submit">생각 저울 시작하기</button>
+  </form>
+</section>
+
+<!-- 생각 저울 활동 화면 -->
+<main id="app">
+
+  <div class="student-bar">
+    <span id="studentInfo"></span>
+    <button id="changeStudent" type="button">정보 변경</button>
+  </div>
+
+  <h1>⚖️ 생각 저울</h1>
+  <p class="intro">
+    자료를 만들고, 보관함에서 꺼내 알맞은 곳에 배치해 보세요.
+  </p>
+
+  <!-- 자료 카드 만들기 -->
+  <section class="panel">
+    <h2>자료 카드 만들기</h2>
+
+    <form id="cardForm">
+      <input id="cardTitle" placeholder="자료 제목" required>
+      <textarea id="cardContent"
+        placeholder="수집한 정보의 내용" required></textarea>
+      <input id="cardSource"
+        placeholder="자료 출처 (사이트, 기관, 책 등)">
+      <button type="submit">＋ 자료 카드 만들기</button>
+    </form>
   </section>
 
-  <section class="zone top-right" data-zone="top-right">
-    <h3>관련성 높음 · 신뢰성 높음</h3>
+  <!-- 자료 보관함 -->
+  <section class="panel">
+    <div class="tray" data-zone="tray">
+      <h2>📦 자료 보관함</h2>
+      <p>아직 저울에 배치하지 않은 자료 카드</p>
+    </div>
   </section>
 
-  <section class="zone bottom-left" data-zone="bottom-left">
-    <h3>관련성 낮음 · 신뢰성 낮음</h3>
+  <!-- 생각 저울 -->
+  <div class="scale">
+
+    <section class="zone top-left" data-zone="top-left">
+      <h3>관련성 낮음 · 신뢰성 높음</h3>
+    </section>
+
+    <section class="zone top-right" data-zone="top-right">
+      <h3>관련성 높음 · 신뢰성 높음</h3>
+    </section>
+
+    <section class="zone bottom-left" data-zone="bottom-left">
+      <h3>관련성 낮음 · 신뢰성 낮음</h3>
+    </section>
+
+    <section class="zone bottom-right" data-zone="bottom-right">
+      <h3>관련성 높음 · 신뢰성 낮음</h3>
+    </section>
+
+  </div>
+
+  <!-- 결과 제출 -->
+  <section class="submit-panel">
+    <h2>생각 저울 활동 마무리</h2>
+    <p>배치한 자료와 학생 정보가 결과 파일에 포함됩니다.</p>
+    <button id="submitResult" type="button">
+      결과 파일 다운로드
+    </button>
   </section>
 
-  <section class="zone bottom-right" data-zone="bottom-right">
-    <h3>관련성 높음 · 신뢰성 낮음</h3>
-  </section>
-</div>
-
-<p class="intro" id="status">자료는 이 기기의 브라우저에 자동 저장됩니다.</p>
+</main>
 
 <script>
-const form = document.getElementById("cardForm");
-const zones = document.querySelectorAll(".zone");
-const statusText = document.getElementById("status");
+const studentScreen = document.getElementById("studentScreen");
+const app = document.getElementById("app");
+const studentForm = document.getElementById("studentForm");
+const cardForm = document.getElementById("cardForm");
+const zones = document.querySelectorAll("[data-zone]");
 
-let cards = JSON.parse(localStorage.getItem("thinkingCards") || "[]");
+let student = JSON.parse(
+  localStorage.getItem("thinkingStudent") || "null"
+);
 
-function saveCards() {
-  localStorage.setItem("thinkingCards", JSON.stringify(cards));
-  statusText.textContent = "저장 완료! 이 기기의 브라우저에 작업이 저장됩니다.";
+let cards = JSON.parse(
+  localStorage.getItem("thinkingCards") || "[]"
+);
+
+function saveData() {
+  localStorage.setItem(
+    "thinkingStudent",
+    JSON.stringify(student)
+  );
+
+  localStorage.setItem(
+    "thinkingCards",
+    JSON.stringify(cards)
+  );
 }
+
+function showApp() {
+  if (!student) {
+    studentScreen.style.display = "block";
+    app.style.display = "none";
+    return;
+  }
+
+  studentScreen.style.display = "none";
+  app.style.display = "block";
+
+  document.getElementById("studentInfo").textContent =
+    student.className + "반 " +
+    student.number + "번 " +
+    student.name;
+
+  renderCards();
+}
+
+studentForm.addEventListener("submit", e => {
+  e.preventDefault();
+
+  student = {
+    name: document.getElementById("studentName").value.trim(),
+    className: document.getElementById("studentClass").value,
+    number: document.getElementById("studentNumber").value
+  };
+
+  saveData();
+  showApp();
+});
+
+document.getElementById("changeStudent").addEventListener(
+  "click", () => {
+    studentScreen.style.display = "block";
+    app.style.display = "none";
+
+    document.getElementById("studentName").value = student.name;
+    document.getElementById("studentClass").value = student.className;
+    document.getElementById("studentNumber").value = student.number;
+  }
+);
 
 function renderCards() {
   zones.forEach(zone => {
@@ -189,6 +369,7 @@ function renderCards() {
     const zone = document.querySelector(
       '[data-zone="' + data.zone + '"]'
     );
+
     if (!zone) return;
 
     const card = document.createElement("div");
@@ -209,10 +390,14 @@ function renderCards() {
     const del = document.createElement("button");
     del.className = "delete";
     del.textContent = "카드 삭제";
-    del.addEventListener("pointerdown", e => e.stopPropagation());
+
+    del.addEventListener("pointerdown", e => {
+      e.stopPropagation();
+    });
+
     del.addEventListener("click", () => {
       cards = cards.filter(item => item.id !== data.id);
-      saveCards();
+      saveData();
       renderCards();
     });
 
@@ -221,22 +406,23 @@ function renderCards() {
   });
 }
 
-form.addEventListener("submit", e => {
+cardForm.addEventListener("submit", e => {
   e.preventDefault();
 
   cards.push({
-    id: Date.now().toString(),
-    title: document.getElementById("title").value.trim(),
-    content: document.getElementById("content").value.trim(),
-    source: document.getElementById("source").value.trim(),
-    zone: "top-right"
+    id: Date.now().toString() + Math.random().toString(16).slice(2),
+    title: document.getElementById("cardTitle").value.trim(),
+    content: document.getElementById("cardContent").value.trim(),
+    source: document.getElementById("cardSource").value.trim(),
+    zone: "tray"
   });
 
-  form.reset();
-  saveCards();
+  cardForm.reset();
+  saveData();
   renderCards();
 });
 
+// 카드 끌어놓기
 let movingCard = null;
 let offsetX = 0;
 let offsetY = 0;
@@ -246,8 +432,8 @@ document.addEventListener("pointerdown", e => {
   if (!card || e.target.closest(".delete")) return;
 
   movingCard = card;
-  const rect = card.getBoundingClientRect();
 
+  const rect = card.getBoundingClientRect();
   offsetX = e.clientX - rect.left;
   offsetY = e.clientY - rect.top;
 
@@ -270,12 +456,19 @@ document.addEventListener("pointermove", e => {
 document.addEventListener("pointerup", e => {
   if (!movingCard) return;
 
+  // 카드 자체가 드롭 위치를 가리지 않도록 잠시 숨김
+  movingCard.style.visibility = "hidden";
+
   const target = document.elementFromPoint(e.clientX, e.clientY);
-  const zone = target && target.closest(".zone");
+  const zone = target && target.closest("[data-zone]");
+
+  movingCard.style.visibility = "visible";
 
   if (zone) {
-    const id = movingCard.dataset.id;
-    const item = cards.find(card => card.id === id);
+    const item = cards.find(
+      card => card.id === movingCard.dataset.id
+    );
+
     if (item) item.zone = zone.dataset.zone;
   }
 
@@ -283,13 +476,44 @@ document.addEventListener("pointerup", e => {
   movingCard.style.left = "";
   movingCard.style.top = "";
   movingCard.style.width = "";
+  movingCard.style.visibility = "";
 
   movingCard = null;
-  saveCards();
+
+  saveData();
   renderCards();
 });
 
-renderCards();
+// 결과 파일 다운로드
+document.getElementById("submitResult").addEventListener(
+  "click", () => {
+    const result = {
+      student: student,
+      submittedAt: new Date().toISOString(),
+      cards: cards
+    };
+
+    const file = new Blob(
+      [JSON.stringify(result, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download =
+      student.className + "반_" +
+      student.number + "번_" +
+      student.name + "_생각저울.json";
+
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+);
+
+showApp();
 </script>
+
 </body>
 </html>
