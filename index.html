@@ -361,6 +361,18 @@ document.getElementById("changeStudent").addEventListener(
 );
 
 function renderCards() {
+  // 화면에 남아 있는 모든 카드를 먼저 제거
+  document.querySelectorAll(".card").forEach(card => card.remove());
+
+  cards.forEach(data => {
+    const zone = document.querySelector(
+      '[data-zone="' + data.zone + '"]'
+    );
+
+    if (!zone) return;
+
+    // 아래에 있는 기존 카드 생성 코드는 그대로 유지
+  
   zones.forEach(zone => {
     zone.querySelectorAll(".card").forEach(card => card.remove());
   });
