@@ -2,73 +2,294 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>생각 저울</title>
-  <style>
-    body {
-      font-family: sans-serif;
-      background: #f4f6fb;
-      text-align: center;
-      padding: 30px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>생각 저울</title>
 
-    h1 {
-      color: #334155;
-    }
+<style>
+* { box-sizing: border-box; }
 
-    .scale {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      max-width: 700px;
-      margin: 30px auto;
-      gap: 10px;
-    }
+body {
+  margin: 0;
+  padding: 24px;
+  font-family: Arial, sans-serif;
+  background: #f4f6fb;
+  color: #334155;
+}
 
-    .zone {
-      min-height: 180px;
-      padding: 15px;
-      border-radius: 16px;
-      border: 2px dashed #94a3b8;
-    }
+h1, .intro { text-align: center; }
 
-    .top-left {
-      background: #fee2e2;
-    }
+h1 { margin-bottom: 8px; }
 
-    .top-right {
-      background: #dcfce7;
-    }
+.intro {
+  color: #64748b;
+  margin-bottom: 24px;
+}
 
-    .bottom-left {
-      background: #fef3c7;
-    }
+form {
+  max-width: 700px;
+  margin: 0 auto 24px;
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 2px 8px #00000010;
+}
 
-    .bottom-right {
-      background: #dbeafe;
-    }
-  </style>
+input, textarea, button {
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+button {
+  background: #475569;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover { background: #334155; }
+
+.scale {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  max-width: 900px;
+  margin: auto;
+}
+
+.zone {
+  min-height: 240px;
+  padding: 12px;
+  border: 2px dashed #94a3b8;
+  border-radius: 14px;
+}
+
+.zone h3 {
+  font-size: 14px;
+  margin: 4px 0 12px;
+  text-align: center;
+}
+
+.top-left { background: #fee2e2; }
+.top-right { background: #dcfce7; }
+.bottom-left { background: #fef3c7; }
+.bottom-right { background: #dbeafe; }
+
+.card {
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 8px 0;
+  box-shadow: 0 2px 5px #00000012;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  overflow-wrap: anywhere;
+}
+
+.card:active { cursor: grabbing; }
+
+.card strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.card small {
+  display: block;
+  color: #64748b;
+  margin-top: 8px;
+}
+
+.delete {
+  margin-top: 8px;
+  padding: 6px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 13px;
+}
+
+.dragging {
+  position: fixed !important;
+  z-index: 1000;
+  width: 240px;
+  pointer-events: none;
+  opacity: 0.9;
+  transform: rotate(2deg);
+}
+
+@media (max-width: 600px) {
+  body { padding: 12px; }
+  .zone { min-height: 200px; padding: 8px; }
+  .zone h3 { font-size: 12px; }
+  .card { padding: 8px; font-size: 14px; }
+}
+</style>
 </head>
+
 <body>
-  <h1>⚖️ 생각 저울</h1>
-  <p>보고서에 쓸 정보를 판단하고 배치해 보세요.</p>
+<h1>⚖️ 생각 저울</h1>
+<p class="intro">수집한 정보를 판단하고 알맞은 곳에 배치해 보세요.</p>
 
-  <div class="scale">
-    <div class="zone top-left">
-      <h3>관련성 낮음 · 신뢰성 낮음</h3>
-    </div>
+<form id="cardForm">
+  <h2>자료 카드 만들기</h2>
+  <input id="title" placeholder="자료 제목" required>
+  <textarea id="content" placeholder="수집한 정보의 내용" required></textarea>
+  <input id="source" placeholder="자료 출처 (사이트, 기관, 책 등)">
+  <button type="submit">＋ 자료 카드 추가</button>
+</form>
 
-    <div class="zone top-right">
-      <h3>관련성 높음 · 신뢰성 높음</h3>
-    </div>
+<div class="scale">
+  <section class="zone top-left" data-zone="top-left">
+    <h3>관련성 낮음 · 신뢰성 높음</h3>
+  </section>
 
-    <div class="zone bottom-left">
-      <h3>관련성 낮음 · 신뢰성 높음</h3>
-    </div>
+  <section class="zone top-right" data-zone="top-right">
+    <h3>관련성 높음 · 신뢰성 높음</h3>
+  </section>
 
-    <div class="zone bottom-right">
-      <h3>관련성 높음 · 신뢰성 낮음</h3>
-    </div>
-  </div>
+  <section class="zone bottom-left" data-zone="bottom-left">
+    <h3>관련성 낮음 · 신뢰성 낮음</h3>
+  </section>
+
+  <section class="zone bottom-right" data-zone="bottom-right">
+    <h3>관련성 높음 · 신뢰성 낮음</h3>
+  </section>
+</div>
+
+<p class="intro" id="status">자료는 이 기기의 브라우저에 자동 저장됩니다.</p>
+
+<script>
+const form = document.getElementById("cardForm");
+const zones = document.querySelectorAll(".zone");
+const statusText = document.getElementById("status");
+
+let cards = JSON.parse(localStorage.getItem("thinkingCards") || "[]");
+
+function saveCards() {
+  localStorage.setItem("thinkingCards", JSON.stringify(cards));
+  statusText.textContent = "저장 완료! 이 기기의 브라우저에 작업이 저장됩니다.";
+}
+
+function renderCards() {
+  zones.forEach(zone => {
+    zone.querySelectorAll(".card").forEach(card => card.remove());
+  });
+
+  cards.forEach(data => {
+    const zone = document.querySelector(
+      '[data-zone="' + data.zone + '"]'
+    );
+    if (!zone) return;
+
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.id = data.id;
+
+    const title = document.createElement("strong");
+    title.textContent = data.title;
+
+    const content = document.createElement("div");
+    content.textContent = data.content;
+
+    const source = document.createElement("small");
+    source.textContent = data.source
+      ? "출처: " + data.source
+      : "출처 미입력";
+
+    const del = document.createElement("button");
+    del.className = "delete";
+    del.textContent = "카드 삭제";
+    del.addEventListener("pointerdown", e => e.stopPropagation());
+    del.addEventListener("click", () => {
+      cards = cards.filter(item => item.id !== data.id);
+      saveCards();
+      renderCards();
+    });
+
+    card.append(title, content, source, del);
+    zone.appendChild(card);
+  });
+}
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+
+  cards.push({
+    id: Date.now().toString(),
+    title: document.getElementById("title").value.trim(),
+    content: document.getElementById("content").value.trim(),
+    source: document.getElementById("source").value.trim(),
+    zone: "top-right"
+  });
+
+  form.reset();
+  saveCards();
+  renderCards();
+});
+
+let movingCard = null;
+let offsetX = 0;
+let offsetY = 0;
+
+document.addEventListener("pointerdown", e => {
+  const card = e.target.closest(".card");
+  if (!card || e.target.closest(".delete")) return;
+
+  movingCard = card;
+  const rect = card.getBoundingClientRect();
+
+  offsetX = e.clientX - rect.left;
+  offsetY = e.clientY - rect.top;
+
+  card.classList.add("dragging");
+  card.style.left = rect.left + "px";
+  card.style.top = rect.top + "px";
+  card.style.width = rect.width + "px";
+
+  document.body.appendChild(card);
+  card.setPointerCapture(e.pointerId);
+});
+
+document.addEventListener("pointermove", e => {
+  if (!movingCard) return;
+
+  movingCard.style.left = (e.clientX - offsetX) + "px";
+  movingCard.style.top = (e.clientY - offsetY) + "px";
+});
+
+document.addEventListener("pointerup", e => {
+  if (!movingCard) return;
+
+  const target = document.elementFromPoint(e.clientX, e.clientY);
+  const zone = target && target.closest(".zone");
+
+  if (zone) {
+    const id = movingCard.dataset.id;
+    const item = cards.find(card => card.id === id);
+    if (item) item.zone = zone.dataset.zone;
+  }
+
+  movingCard.classList.remove("dragging");
+  movingCard.style.left = "";
+  movingCard.style.top = "";
+  movingCard.style.width = "";
+
+  movingCard = null;
+  saveCards();
+  renderCards();
+});
+
+renderCards();
+</script>
 </body>
 </html>
